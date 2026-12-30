@@ -345,3 +345,48 @@ async def test_exact_fit_closing_fence_arrives_one_character_at_a_time():
         for ch in text:
             await reply.write(ch)
     assert screen.messages == [text]
+
+
+@pytest.mark.parametrize("mode", ["whole", "characters"])
+@pytest.mark.parametrize("limit", [18, 2000])
+async def test_move_opener_to_next_post_when_no_body_fits(mode, limit):
+    prefix = "a" * (limit - 10)
+    code = "```py\nx\n```"
+    screen = Screen(limit)
+    async with screen.open(update_interval=0, max_messages=2) as reply:
+        for delta in deltas(prefix + code, mode):
+            await reply.write(delta)
+    assert screen.messages == [prefix, code]
+
+
+async def test_context_cancelled_while_waiting_for_a_writer_stops_followups():
+    started, release = asyncio.Event(), asyncio.Event()
+
+    class Paused(Screen):
+        async def send(self, text):
+            started.set()
+            await release.wait()
+            return await super().send(text)
+
+    screen = Paused(4)
+    reply = screen.open()
+    exiting = asyncio.Event()
+    writes = []
+
+    async def respond():
+        async with reply:
+            writes.append(asyncio.create_task(reply.write("abcdefgh")))
+            await started.wait()
+            exiting.set()
+
+    async with asyncio.timeout(3):
+        task = asyncio.create_task(respond())
+        await exiting.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        release.set()
+        with pytest.raises(StreamClosed):
+            await writes[0]
+    assert reply.closed
+    assert screen.messages == ["abcd"]

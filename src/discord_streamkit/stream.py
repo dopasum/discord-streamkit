@@ -135,10 +135,16 @@ class StreamReply:
 
     async def finish(self) -> None:
         """Publish remaining text and close. Repeated calls do nothing."""
-        async with self._lock:
-            if not self._closed:
-                await self._update(final=True)
-                self._closed = True
+        try:
+            async with self._lock:
+                if not self._closed:
+                    await self._update(final=True)
+                    self._closed = True
+        except asyncio.CancelledError:
+            # Cancellation may arrive while a writer still holds the lock.
+            # Stop it before it starts a second request.
+            await self.cancel()
+            raise
 
     async def cancel(self) -> None:
         """Stop before the next request; an in-flight request may still arrive."""

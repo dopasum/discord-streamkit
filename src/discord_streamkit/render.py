@@ -128,6 +128,12 @@ def first_part(
         assert match is not None
         unit = match.group()
         end = match.end()
+        # Keep partial delimiters together across updates whenever possible.
+        # A literal run may still need to split before its last grapheme.
+        if unit.startswith("``") and unit != "```":
+            overhead = length(prefix) + (len(_CLOSE) if fence else 0)
+            if overhead + length(unit) > limit:
+                unit, end = "`", pos + 1
         after = fence
         if (
             provisional
@@ -165,6 +171,10 @@ def first_part(
         pos, fence = end, after
         if pos == len(source):
             break
+        # Keep an opening fence with its first body grapheme. Splitting
+        # immediately after the opener would insert an empty block.
+        if unit == "```" and fence is not None:
+            continue
         # Prefer useful breaks in the second half. A short first line should
         # not consume a whole post in front of a long word or URL.
         score = _priority(source, pos) if used * 2 >= limit and unit != "```" else 0

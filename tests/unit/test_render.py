@@ -81,3 +81,15 @@ def test_simple_tables_have_readable_labelled_values():
 def test_table_keeps_empty_first_and_last_cells():
     source = "|A|B|\n|---|---|\n||right|\n|left||"
     assert split_text(source, tables=True) == ["- A:  / B: right\n- A: left / B: "]
+
+
+@pytest.mark.parametrize(
+    "source,limit,expected",
+    [
+        ("``", 1, ["`", "`"]),
+        ("``\u0301", 2, ["`", "`\u0301"]),
+        ("```\u0301", 2, ["``", "`\u0301"]),
+    ],
+)
+def test_literal_backticks_fit_one_grapheme_at_a_time(source, limit, expected):
+    assert split_text(source, limit=limit) == expected
