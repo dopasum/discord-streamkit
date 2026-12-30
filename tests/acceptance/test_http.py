@@ -139,3 +139,18 @@ async def test_http_stop_during_first_request(local_discord):
         await reply.finish()
     assert [method for method, *_ in history] == ["POST"]
     print("HTTP: stopped after the in-flight POST, no continuation")
+
+
+async def test_split_keeps_the_visible_paragraph_in_the_first_post(local_discord):
+    message, history, _, _ = local_discord
+    # The live stream showed 1,968 units before crossing the Discord limit.
+    visible = "庭" * 1586 + "\n\n" + "花" * 380
+    delta = "つづき。" + "次" * 78
+    async with StreamReply(message, clock=lambda: 0) as reply:
+        await reply.write(visible)
+        await reply.write(delta)
+    assert [(method, data["content"]) for method, _, data, _ in history] == [
+        ("POST", visible),
+        ("PATCH", visible + "つづき。"),
+        ("POST", "次" * 78),
+    ]

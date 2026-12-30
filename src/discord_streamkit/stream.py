@@ -82,6 +82,7 @@ class StreamReply:
         self._fence: str | None = None
         self._handle: object = None
         self._shown = ""
+        self._visible_chars = 0
         self._attaching = False
 
     @property
@@ -181,15 +182,23 @@ class StreamReply:
         self._shown = text
 
     def _part(self, source: str, start: int, *, final: bool) -> Part:
+        visible_end = start + self._visible_chars
         part = first_part(
-            source, start, self._fence, self._limit, provisional=not final
+            source,
+            start,
+            self._fence,
+            self._limit,
+            provisional=not final,
+            visible_end=visible_end,
         )
         if (
             isinstance(self._dest, DiscordDestination)
             and part.text.isspace()
             and length(part.text) == self._limit
         ):
-            part = first_part(source, start, self._fence, self._limit - 1)
+            part = first_part(
+                source, start, self._fence, self._limit - 1, visible_end=visible_end
+            )
         return part
 
     async def _update(self, *, final: bool) -> None:
@@ -223,12 +232,15 @@ class StreamReply:
                     # Never commit a page boundary inside a possible table.
                     part = self._part(source + preview, start, final=final)
                 await self._show(part.text)
+                # Track source characters, excluding synthetic code fences.
+                self._visible_chars = part.end - start
                 break
             await self._show(part.text)
             # This message is now immutable. Only advance by original text,
             # excluding any markers added to balance code fences.
             start, self._fence = part.end, part.fence
             self._shown = ""
+            self._visible_chars = 0
             if self._posted >= self._max_messages:
                 if self._overflow == "error":
                     raise LimitExceeded("Reply exceeds max_messages")

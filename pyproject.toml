@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "discord-streamkit"
-version = "0.1.1"
+version = "0.1.2"
 description = "Stream text into bounded discord.py replies with safe mentions"
 readme = "README.md"
 requires-python = ">=3.11"

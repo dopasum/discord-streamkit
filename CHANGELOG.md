@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-30
+
+- Keep visible prose in place when a streaming reply crosses the message limit.
+
 ## 0.1.1 — 2026-12-30
 
 - Stop follow-up sends when cancellation interrupts a pending finish.

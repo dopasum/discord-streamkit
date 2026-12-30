@@ -63,6 +63,12 @@ The splitter keeps extended grapheme clusters together and looks for paragraphs,
 punctuation and spaces in the latter half of a post. Long URLs may wrap across messages.
 One grapheme that cannot fit raises `LimitExceeded`.
 
+While streaming, `StreamReply` prefers breaks at or after the end of the text already
+shown. A new paragraph break never pulls earlier prose into the next post. This means
+the split can differ from `split_text()` on the full input. A character or code fence
+completed by a later delta may still need to move as a unit. Table previews can change
+when a row is complete.
+
 Triple-backtick code blocks are closed and reopened with a language label where possible.
 Both inserted markers count toward the limit. Use a simple label of up to 32 word characters
 or `. + # -` followed by a newline. An unfinished block receives a closing marker. Nested

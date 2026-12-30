@@ -112,7 +112,13 @@ def _priority(source: str, end: int) -> int:
 
 
 def first_part(
-    source: str, start: int, fence: str | None, limit: int, *, provisional: bool = False
+    source: str,
+    start: int,
+    fence: str | None,
+    limit: int,
+    *,
+    provisional: bool = False,
+    visible_end: int = 0,
 ) -> Part:
     """Find a safe source offset and render the page including fence overhead."""
     prefix = fence or ""
@@ -177,7 +183,12 @@ def first_part(
             continue
         # Prefer useful breaks in the second half. A short first line should
         # not consume a whole post in front of a long word or URL.
-        score = _priority(source, pos) if used * 2 >= limit and unit != "```" else 0
+        if pos < visible_end:
+            # A new combining mark or fence can invalidate the previous end.
+            # Keep the latest safe fallback, ignoring earlier paragraph breaks.
+            score = -1
+        else:
+            score = _priority(source, pos) if used * 2 >= limit and unit != "```" else 0
         if best is None or score >= best[0]:
             best = score, pos, fence
     return Part(prefix + source[start:pos] + (_CLOSE if fence else ""), pos, fence)

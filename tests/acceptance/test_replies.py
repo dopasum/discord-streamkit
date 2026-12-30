@@ -390,3 +390,58 @@ async def test_context_cancelled_while_waiting_for_a_writer_stops_followups():
             await writes[0]
     assert reply.closed
     assert screen.messages == ["abcd"]
+
+
+@pytest.mark.parametrize("tables", [False, True])
+async def test_repeated_splits_never_move_already_visible_prose(tables):
+    text = "".join(f"第{i}章\n\n" + "庭" * 31 + "。\n" for i in range(30))
+    screen = Screen(43)
+    async with screen.open(update_interval=0, tables=tables, max_messages=60) as reply:
+        for i in range(0, len(text), 5):
+            await reply.write(text[i : i + 5])
+    assert "".join(screen.messages) == text
+    previous = ""
+    for action, body in screen.history:
+        if action == "edit":
+            assert body.startswith(previous)
+        previous = body
+
+
+async def test_existing_fence_padding_is_excluded_from_split_boundary():
+    opener, closer = "```py\n", "\n```"
+    visible = "abcdefg\n\n" + "x" * 8
+    screen = Screen(30)
+    async with screen.open(update_interval=0) as reply:
+        await reply.write(opener + visible)
+        await reply.write("!abcdef" + closer)
+    assert screen.messages == [
+        opener + visible + "!" + closer,
+        opener + "abcdef" + closer,
+    ]
+
+
+async def test_extend_last_grapheme_only_moves_the_incomplete_character():
+    prefix = "庭園案内です\n\nabc"
+    screen = Screen(12)
+    async with screen.open(update_interval=0) as reply:
+        await reply.write(prefix + "e")
+        await reply.write("\u0301次")
+    assert screen.messages == [prefix, "e\u0301次"]
+
+
+@pytest.mark.parametrize("overflow", ["attach", "error"])
+async def test_full_post_is_not_shortened_before_continuation(overflow):
+    visible = "庭園案内です\n\n1234"
+    screen = Screen(12)
+    async with screen.open(
+        max_messages=1 if overflow == "attach" else 2, overflow=overflow
+    ) as reply:
+        await reply.write(visible)
+        await reply.write("次の章")
+        await reply.flush()
+    assert screen.history[0] == ("send", visible)
+    if overflow == "attach":
+        assert len(screen.history) == 1
+        assert screen.files == ["次の章".encode()]
+    else:
+        assert screen.history[1:] == [("send", "次の章")]
