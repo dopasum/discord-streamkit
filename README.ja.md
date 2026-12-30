@@ -1,13 +1,19 @@
 # Discord StreamKit
 
-[English](README.md) · Python 3.11 以上 · MIT
+[English](https://github.com/dopasum/discord-streamkit/blob/main/README.md) · Python 3.11 以上 · MIT
 
-既存の discord.py Bot に、生成中のテキストを逐次表示する返信機能を追加します。最初の文章をすぐ投稿し、続きは末尾の投稿だけを編集します。長文は読みやすい位置で分割します。仮想環境を有効にして、このディレクトリで実行してください。実演にトークンや AI の SDK は不要です。
+既存の discord.py Bot に、生成中のテキストを逐次表示する返信機能を追加します。最初の文章をすぐ投稿し、続きは末尾の投稿だけを編集します。長文は読みやすい位置で分割します。実演にトークンや AI の SDK は不要です。
+
+GitHub から直接インストールする場合は、次のコマンドを使います。
 
 ```sh
-python -m pip install .
-python examples/quickstart.py
-python examples/offline.py --summary
+python -m pip install https://github.com/dopasum/discord-streamkit/archive/refs/heads/main.zip
+```
+
+PyPI での初回公開後は次のコマンドでインストールできます。
+
+```sh
+python -m pip install discord-streamkit
 ```
 
 既存のメッセージハンドラーから、受信した `discord.Message` と、**追記分だけ**を返す非同期イテラブルを渡します。
@@ -24,11 +30,13 @@ async def answer(message, deltas):
 
 「こんにちは」なら「こん」「にちは」の順に渡します。「こん」「こんにちは」と累積全文を渡すと「こんこんにちは」になります。要求ごとに別のインスタンスを作り、利用者の権限を確認し、Bot 自身の投稿は除外してください。
 
+以下の `python examples/...` コマンドは、[ソース ZIP](https://github.com/dopasum/discord-streamkit/archive/refs/heads/main.zip) を展開したプロジェクトのルートで実行します。
+
 ## 更新と停止
 
 - 最初の空でない入力をすぐに送信します。以降は更新間隔を過ぎて次の入力が来たときにまとめて反映します。タイマーや常駐タスクはありません。生成が止まっている間に表示したい場合は `await reply.flush()` を呼びます。同じ内容での再編集はしません。
 - `await reply.finish()` は残りを送って終了します。正常なコンテキスト終了時は自動で呼ばれます。`await reply.cancel()` は未反映分を破棄し、今後の送信を止めます。生成元の例外やタスクのキャンセルでも同じ動作です。送信済みの投稿は残り、進行中の通信は届く可能性があります。終了処理を繰り返しても再送しません。
-- 書き込みと送信はインスタンス内で直列化され、終了後の書き込みは `StreamClosed` になります。状態は `reply.closed` で確認できます。生成元の待機も止めたい場合は [停止ボタン例](examples/stop_button.py) のように要求者 ID を確認して生成タスクをキャンセルします。`python examples/stop_button.py` で第三者の拒否と本人の停止をオフライン検証できます。ボタンの受付は180秒間です。通常メッセージと従来の View が対象で、Components V2 は未対応です。
+- 書き込みと送信はインスタンス内で直列化され、終了後の書き込みは `StreamClosed` になります。状態は `reply.closed` で確認できます。生成元の待機も止めたい場合は [停止ボタン例](https://github.com/dopasum/discord-streamkit/blob/main/examples/stop_button.py) のように要求者 ID を確認して生成タスクをキャンセルします。`python examples/stop_button.py` で第三者の拒否と本人の停止をオフライン検証できます。ボタンの受付は180秒間です。通常メッセージと従来の View が対象で、Components V2 は未対応です。
 
 ## 整形
 
@@ -63,4 +71,4 @@ async def answer(message, deltas):
 | 運営FAQ | 2 | 9 | 1,974 |
 | ゲームログ要約 | 3 | 15 | 1,998 |
 
-[開発環境と検査方法](CONTRIBUTING.md) · [記録用の送信先](examples/quickstart.py)
+[開発環境と検査方法](https://github.com/dopasum/discord-streamkit/blob/main/CONTRIBUTING.md) · [記録用の送信先](https://github.com/dopasum/discord-streamkit/blob/main/examples/quickstart.py)

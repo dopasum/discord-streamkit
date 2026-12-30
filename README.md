@@ -1,15 +1,21 @@
 # Discord StreamKit
 
-[日本語](README.ja.md) · Python 3.11+ · MIT
+[日本語](https://github.com/dopasum/discord-streamkit/blob/main/README.ja.md) · Python 3.11+ · MIT
 
 Turn a stream of text deltas into a reply in an existing discord.py bot. Show the first
 text immediately, edit just the last post and split long responses at readable boundaries.
-Install locally and try it with no token, AI SDK or network service.
+No AI SDK or provider key is required.
+
+To install directly from GitHub, run the following command.
 
 ```sh
-python -m pip install .
-python examples/quickstart.py
-python examples/offline.py --summary
+python -m pip install https://github.com/dopasum/discord-streamkit/archive/refs/heads/main.zip
+```
+
+Once the first release is available on PyPI, install with the following command.
+
+```sh
+python -m pip install discord-streamkit
 ```
 
 Use this function inside a message handler. Pass the incoming `discord.Message` and
@@ -28,6 +34,8 @@ async def answer(message, deltas):
 For “Hello”, feed “Hel” then “lo”. Feeding “Hel” then “Hello” yields “HelHello”.
 Use one stream per request, validate the requester and ignore the bot's own messages.
 
+Run the `python examples/...` commands below from the project root of the extracted [source ZIP](https://github.com/dopasum/discord-streamkit/archive/refs/heads/main.zip).
+
 ## Lifecycle
 
 - The first nonempty write triggers a send. Later writes coalesce until a write arrives
@@ -39,7 +47,7 @@ Use one stream per request, validate the requester and ignore the bot's own mess
   remains and a request in flight can still arrive. Repeated terminal calls do nothing.
 - Writes and delivery are serialized per instance. A write after closure raises `StreamClosed`.
   Use `reply.closed` to check state. Cancelling the stream does not itself interrupt an idle
-  generator. [The stop button](examples/stop_button.py) checks the requester's ID and cancels
+  generator. [The stop button](https://github.com/dopasum/discord-streamkit/blob/main/examples/stop_button.py) checks the requester's ID and cancels
   the producer task. Run `python examples/stop_button.py` to test it offline. The view times
   out after 180 seconds. This project targets ordinary messages and classic views. Components
   V2 is outside the supported surface.
@@ -107,4 +115,4 @@ using a virtual clock and a recording destination.
 | Operator FAQ | 2 | 9 | 1,974 |
 | Game log summary | 3 | 15 | 1,998 |
 
-[Development and checks](CONTRIBUTING.md) · [Offline recorder](examples/quickstart.py)
+[Development and checks](https://github.com/dopasum/discord-streamkit/blob/main/CONTRIBUTING.md) · [Offline recorder](https://github.com/dopasum/discord-streamkit/blob/main/examples/quickstart.py)
