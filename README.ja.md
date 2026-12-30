@@ -4,19 +4,17 @@
 
 既存の discord.py Bot に、生成中のテキストを逐次表示する返信機能を追加します。最初の文章をすぐ投稿し、続きは末尾の投稿だけを編集します。長文は読みやすい位置で分割します。実演にトークンや AI の SDK は不要です。
 
-## インストール
-
-```sh
-python -m pip install discord-streamkit
-```
-
-開発版は [GitHub](https://github.com/dopasum/discord-streamkit) から直接インストールできます。
+GitHub から直接インストールする場合は、次のコマンドを使います。
 
 ```sh
 python -m pip install https://github.com/dopasum/discord-streamkit/archive/refs/heads/main.zip
 ```
 
-## 使い方
+PyPI での初回公開後は次のコマンドでインストールできます。
+
+```sh
+python -m pip install discord-streamkit
+```
 
 既存のメッセージハンドラーから、受信した `discord.Message` と、**追記分だけ**を返す非同期イテラブルを渡します。
 

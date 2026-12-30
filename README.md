@@ -6,19 +6,17 @@ Turn a stream of text deltas into a reply in an existing discord.py bot. Show th
 text immediately, edit just the last post and split long responses at readable boundaries.
 No AI SDK or provider key is required.
 
-## Installation
-
-```sh
-python -m pip install discord-streamkit
-```
-
-The development version is available from [GitHub](https://github.com/dopasum/discord-streamkit).
+To install directly from GitHub, run the following command.
 
 ```sh
 python -m pip install https://github.com/dopasum/discord-streamkit/archive/refs/heads/main.zip
 ```
 
-## Usage
+Once the first release is available on PyPI, install with the following command.
+
+```sh
+python -m pip install discord-streamkit
+```
 
 Use this function inside a message handler. Pass the incoming `discord.Message` and
 your provider's async iterable of **new text only**.

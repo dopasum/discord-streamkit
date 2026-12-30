@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — 2026-12-30
+## 0.1.0 — Unreleased
 
 - Add asynchronous, serialized streaming replies for discord.py.
 - Respect grapheme boundaries and code fences, optionally convert simple tables.
