@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "discord-streamkit"
+version = "0.1.0"
+description = "Stream text into bounded discord.py replies with safe mentions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Discord StreamKit contributors" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+  "Framework :: AsyncIO",
+]
+dependencies = ["discord.py>=2.6,<3", "aiohttp>=3.9,<4", "regex>=2025.9.1"]
+
+[dependency-groups]
+dev = [
+  "build>=1.2", "twine>=6", "ruff>=0.14", "mypy>=1.18", "pytest>=8.3",
+  "pytest-asyncio>=1", "types-regex",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/discord_streamkit"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "examples", "tests", "README*.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "pyproject.toml", "uv.lock"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "examples"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
